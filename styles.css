@@ -63,6 +63,11 @@ button { cursor: pointer; }
   line-height: 1;
 }
 
+.planner-nav { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid #e2e7dc; border-radius: 999px; background: rgba(255,255,255,.62); }
+.planner-nav a { padding: 8px 13px; border-radius: 999px; color: #758279; font-size: 11px; font-weight: 700; text-decoration: none; transition: color .15s, background .15s, box-shadow .15s; }
+.planner-nav a:hover { color: var(--green-dark); background: #f4f8f0; }
+.planner-nav a[aria-current="page"] { background: var(--green-dark); color: #fff; box-shadow: 0 2px 5px rgba(9,88,24,.14); }
+
 .topbar-note { color: #829087; font-size: 12px; letter-spacing: .02em; }
 
 .shell { max-width: 1220px; margin: 0 auto; padding: 31px 34px 24px; }
@@ -215,8 +220,10 @@ h1 { margin-bottom: 10px; color: #22332b; font-size: clamp(34px, 4vw, 49px); fon
 }
 
 @media (max-width: 680px) {
-  .topbar { height: 62px; padding: 0 19px; }
-  .topbar-note { font-size: 10px; }
+  .topbar { height: 62px; padding: 0 14px; gap: 10px; }
+  .topbar-note { display: none; }
+  .planner-nav { margin-left: auto; }
+  .planner-nav a { padding: 7px 11px; font-size: 10px; }
   .shell { padding: 24px 15px 19px; }
   .intro { margin-bottom: 22px; }
   .intro-copy { font-size: 13px; }

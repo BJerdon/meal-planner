@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f4ed">
+  <title>Weeknight — Dinner planner</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="meal-catalog.js" defer></script>
+  <script src="regional-price-estimates.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Weeknight home">
+      <span class="brand-mark" aria-hidden="true">w</span>
+      <span>weeknight</span>
+    </a>
+    <span class="topbar-note">A little less dinner guesswork</span>
+  </header>
+
+  <main id="top" class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">YOUR WEEK, SORTED</p>
+      <h1 id="page-title">Dinner, figured out.</h1>
+      <p class="intro-copy">Tell us what works for your table. We’ll shape a week of balanced dinners and a shopping list around your budget.</p>
+    </section>
+
+    <div class="workspace">
+      <form id="planner-form" class="planner-card">
+        <div class="card-heading">
+          <div>
+            <p class="eyebrow">PLAN YOUR WEEK</p>
+            <h2>A few details first</h2>
+          </div>
+          <span class="step-pill">1 <span>of</span> 2</span>
+        </div>
+
+        <section class="form-section" aria-labelledby="location-title">
+          <div class="section-title-row">
+            <div>
+              <h3 id="location-title">Where are you?</h3>
+              <p class="field-help">We use your region for average grocery estimates.</p>
+            </div>
+            <span class="section-number">01</span>
+          </div>
+          <button class="location-button" id="location-button" type="button">
+            <span class="pin-icon" aria-hidden="true">⌖</span>
+            <span id="location-button-label">Use my location</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          <p id="location-status" class="inline-status" role="status">Location has not been shared.</p>
+          <div class="manual-region">
+            <label for="region">Or choose a region</label>
+            <select id="region" name="region">
+              <option value="">Choose your region</option>
+              <option value="0100">Northeast</option>
+              <option value="0200">Midwest</option>
+              <option value="0300">South</option>
+              <option value="0400">West</option>
+            </select>
+          </div>
+          <p class="privacy-note">Location sharing needs a secure page (HTTPS or localhost) and uses the U.S. Census geocoder. If you open this file from your computer, choose a region manually. Nearby store search opens in Google Maps only when you choose it.</p>
+        </section>
+
+        <section class="form-section" aria-labelledby="household-title">
+          <div class="section-title-row">
+            <div>
+              <h3 id="household-title">Your table</h3>
+              <p class="field-help">How many people are you planning dinner for?</p>
+            </div>
+            <span class="section-number">02</span>
+          </div>
+          <div class="inline-field">
+            <label for="servings">Servings per dinner</label>
+            <div class="number-control">
+              <input id="servings" name="servings" type="number" min="1" max="12" step="1" value="4" required>
+              <span>people</span>
+            </div>
+          </div>
+          <div class="inline-field budget-field">
+            <label for="budget">Weekly dinner budget</label>
+            <div class="money-control">
+              <span aria-hidden="true">$</span>
+              <input id="budget" name="budget" type="number" min="1" max="5000" step="1" placeholder="e.g. 100" required>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="allergy-title">
+          <div class="section-title-row">
+            <div>
+              <h3 id="allergy-title">Allergies</h3>
+              <p class="field-help">We’ll remove meals that list these ingredients.</p>
+            </div>
+            <span class="section-number">03</span>
+          </div>
+          <div id="allergy-options" class="choice-grid"></div>
+          <label class="stacked-label" for="custom-allergies">Other foods you’re allergic to</label>
+          <input id="custom-allergies" class="text-input" type="text" placeholder="Separate foods with commas" autocomplete="off">
+          <p class="microcopy">Custom entries are matched to ingredient names in this starter catalog. Always check packaged-food labels and cross-contact information.</p>
+        </section>
+
+        <section class="form-section last-section" aria-labelledby="dislikes-title">
+          <div class="section-title-row">
+            <div>
+              <h3 id="dislikes-title">Anything to skip?</h3>
+              <p class="field-help">Choose ingredients you’d rather not see.</p>
+            </div>
+            <span class="section-number">04</span>
+          </div>
+          <label class="stacked-label" for="dislikes">Ingredients to avoid</label>
+          <input id="dislikes" class="text-input" type="text" placeholder="e.g. broccoli, pork chops" autocomplete="off">
+          <p class="microcopy">Use ingredient names from the catalog, separated by commas.</p>
+        </section>
+
+        <button class="submit-button" type="submit">
+          <span>Build my dinner week</span>
+          <span aria-hidden="true">→</span>
+        </button>
+        <p class="form-footnote">Seven dinners · one combined list · regional price estimates</p>
+      </form>
+
+      <aside class="side-panel">
+        <div class="side-card note-card">
+          <div class="plate-art" aria-hidden="true">
+            <div class="plate plate-outer"></div>
+            <div class="plate plate-inner"></div>
+            <span class="plate-food food-one"></span>
+            <span class="plate-food food-two"></span>
+            <span class="plate-food food-three"></span>
+            <span class="plate-food food-four"></span>
+          </div>
+          <p class="eyebrow">THE PLAN</p>
+          <h2>Good food, less planning.</h2>
+          <p>Balanced dinner ideas built around the ingredients, people, and budget you tell us about.</p>
+          <div class="feature-line"><span class="check-mark">✓</span> Your ingredient dislikes</div>
+          <div class="feature-line"><span class="check-mark">✓</span> Allergy-aware meal filtering</div>
+          <div class="feature-line"><span class="check-mark">✓</span> A single, combined shopping list</div>
+        </div>
+        <div class="side-card estimate-card">
+          <div class="estimate-icon" aria-hidden="true">≈</div>
+          <div>
+            <h3>About the prices</h3>
+            <p>Estimates use bundled regional planning prices. They aren’t live store quotes, so your checkout total may differ.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <section id="results" class="results-section" aria-live="polite" hidden></section>
+    <footer class="page-footer">
+      <span>Made for real-life weeknights.</span>
+      <span>Price estimates: bundled regional planning data</span>
+    </footer>
+  </main>
+</body>
+</html>

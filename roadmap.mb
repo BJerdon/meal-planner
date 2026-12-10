@@ -1,0 +1,89 @@
+# Meal Planner App — Development Roadmap
+
+**MVP goal:** Help someone quickly create a week of balanced dinners that avoid their allergies and dislikes, stay within a weekly budget, and can be shopped for at one nearby store when possible.
+
+## Phase 1 — Validate location-based average prices
+
+**Work**
+
+- Use the U.S. Bureau of Labor Statistics (BLS) monthly average prices for supported grocery items. The published list covers selected, narrowly defined foods; coverage can vary by item and area.
+- Map the user's browser location to a Census region for food-price estimates, then fall back to the U.S. average when an item is not published for that region.
+- Confirm whether the BLS public API can be called directly from the browser. Its unregistered API has low request limits, so consider bundling the latest supported price data with the static app instead.
+- Find a separate source for nearby grocery store locations. BLS average-price data does not identify stores or store-specific prices.
+- Label every estimate with its geographic area and data month.
+
+**Research finding:** BLS is the selected free, official source for average ingredient prices. Food-item averages are published monthly for the U.S. average and, when sample coverage allows, the four Census regions. They are not city-level grocery prices, so locations within the same region will receive the same estimate.
+
+**Status:** The app now uses an editable local regional-estimate file for plan generation, so it does not depend on a live price API. The bundled figures are illustrative and must not be described as verified BLS averages. Browser location still uses the Census Geocoder when available; manual region selection works as a fallback. Store inventory is not checked.
+
+**Milestone:** A small browser-only proof of concept maps a location to a Census region and displays average prices for sample ingredients; nearby-store lookup is validated separately.
+
+**Decision gate:** Replace the illustrative local figures with a verified BLS snapshot if official average-price estimates remain the selected source. Average prices cannot guarantee the user's checkout total. Four-region data cannot distinguish places such as Honolulu and Butte when both map to the West region.
+
+## Phase 2 — Define the meal and shopping data
+
+**Status:** Complete. The data rules and ten-meal starter catalog are in `phase2-data-spec.md` and `meal-catalog.js`.
+
+**Work**
+
+- Create a starter catalog of balanced dinners with ingredients and quantities.
+- Add ingredient labels so allergy and dislike exclusions can be applied.
+- Decide how serving-size changes affect ingredient quantities.
+- Scale ingredient quantities from a four-serving base and consolidate repeated ingredients into one weekly list.
+- Estimate costs from scaled quantities and BLS average unit prices. Package-size rounding is unavailable, so label the total as an estimate and apply the budget limit to the estimate.
+
+**Milestone:** The app has a starter catalog with explicit allergen tags, serving-size scaling, and a documented weekly estimate rule.
+
+## Phase 3 — Build the planning flow
+
+**Status:** Implemented in `index.html`, `styles.css`, and `app.js`. Planning and calculations read local files. Census location lookup remains an optional external request.
+
+**Work**
+
+- Collect location permission, servings, weekly budget, allergies, and dislikes.
+- Resolve browser location to a U.S. state and Census region, with a manual region selector as a fallback.
+- Use location-based average ingredient prices to estimate the week's grocery cost, falling back to the U.S. average when a regional item price is unavailable.
+- Build a seven-dinner plan whose estimated total stays under the user's budget.
+- Combine the ingredient quantities into one shopping list and provide a Google Maps search link when coordinates are available. The link does not confirm inventory or that a store carries every item.
+- Explain when no plan fits the budget or when an ingredient cannot be matched.
+
+**Budget note:** The budget is a hard limit for the displayed estimate. Because averages are not store-specific quotes, the actual checkout total may be higher or lower.
+
+**Milestone:** A user can enter their details and receive a complete plan, or a clear explanation when the app cannot make one.
+
+## Phase 4 — Build the results experience
+
+**Status:** Complete. Results now show the seven dinners, each dinner's estimate, combined ingredient quantities and costs, price geography and publication period, and a nearby store-search link. Users can return to the form and regenerate after changing servings or preferences.
+
+**Work**
+
+- Show dinner names for each day.
+- Show the combined ingredient list, quantities, and per-ingredient estimated costs.
+- Show the price geography and BLS data month alongside the estimated grocery total.
+- Link to a nearby grocery search in Google Maps; do not imply that a store's inventory or exact prices were checked.
+- Let the user change servings and regenerate the plan.
+
+**Milestone:** The result is easy to review and gives the user a practical shopping list.
+
+## Phase 5 — Handle real-world cases and release
+
+**Status:** The static app can build plans without live price requests. It has user-facing handling for location denial, unsupported locations, missing price data, budget shortfalls, and ingredient matching. The README documents local use and remaining external-service behavior. Browser QA and Census location lookup remain unverified, and no deployment target is configured. Bundled prices are illustrative pending verification against the selected source.
+
+**Work**
+
+- Handle denied location permission, unavailable price data, unsupported areas, and unmatched ingredients.
+- Check that allergy exclusions hold across every dinner.
+- Confirm that changing servings updates quantities and cost.
+- Publish the static app wherever it can be served securely.
+
+**Milestone:** The app communicates its limits clearly and works for locations supported by the grocery data source.
+
+## Keep outside the first release
+
+- Cooking instructions
+- Vegan or vegetarian planning
+- Multiple-week plans
+- Pantry inventory
+- Automatic substitutions
+
+These can be considered after the one-week dinner plan, budget calculation, and one-store shopping flow work reliably.

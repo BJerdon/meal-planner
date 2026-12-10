@@ -142,3 +142,8 @@ window.MEAL_CATALOG = {
     }
   ]
 };
+
+window.PLANNER_CONFIG = {
+  mealType: "dinner",
+  mealPlural: "dinners"
+};

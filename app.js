@@ -22,11 +22,45 @@
   const locationButtonLabel = document.querySelector("#location-button-label");
   const submitButton = form.querySelector("[type='submit']");
   const catalog = window.MEAL_CATALOG;
+  const plannerConfig = window.PLANNER_CONFIG || { mealType: "dinner", mealPlural: "dinners" };
+  const mealType = plannerConfig.mealType || "dinner";
+  const mealPlural = plannerConfig.mealPlural || `${mealType}s`;
   let coordinates = null;
 
   const INGREDIENTS = indexIngredients();
   const priceData = window.REGIONAL_PRICE_ESTIMATES;
   let hasPlan = false;
+
+  function configurePlannerPage() {
+    const titleCase = mealType[0].toUpperCase() + mealType.slice(1);
+    document.title = `Weeknight — ${titleCase} planner`;
+    document.querySelector(".topbar-note").textContent = `A little less ${mealType} guesswork`;
+    document.querySelector("#page-title").textContent = `${titleCase}, figured out.`;
+    document.querySelector(".intro-copy").textContent = `Tell us what works for your table. We’ll shape a week of balanced ${mealPlural} and a shopping list around your budget.`;
+    document.querySelector("#servings-label").textContent = `Servings per ${mealType}`;
+    document.querySelector("#budget-label").textContent = `Weekly ${mealType} budget`;
+    document.querySelector("#budget").placeholder = mealType === "breakfast" ? "e.g. 60" : "e.g. 100";
+    document.querySelector(".note-card > p:not(.eyebrow)").textContent = `Balanced ${mealPlural} built around the ingredients, people, and budget you tell us about.`;
+    document.querySelector(".form-footnote").textContent = `Seven ${mealPlural} · one combined list · regional price estimates`;
+    setSubmitLabel(`Build my ${mealType} week`);
+    document.querySelectorAll("[data-planner-link]").forEach((link) => {
+      if (link.dataset.plannerLink === mealType) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function isBalancedMeal(meal) {
+    const groups = new Set(meal.foodGroups || []);
+    const required = plannerConfig.requiredFoodGroups || [];
+    const alternatives = plannerConfig.anyFoodGroupSets || [];
+    return required.every((group) => groups.has(group)) &&
+      alternatives.every((options) => options.some((group) => groups.has(group)));
+  }
+
+  // Dinner data still uses its original BLS field name; new catalogs use the neutral priceKey name.
+  function getPriceKey(ingredient) {
+    return ingredient.priceKey || ingredient.blsItemCode;
+  }
 
   function indexIngredients() {
     const result = new Map();
@@ -148,6 +182,7 @@
   }
 
   function mealMatchesPreferences(meal, selectedAllergens, excludedIds, customAllergies) {
+    if (!isBalancedMeal(meal)) return false;
     for (const ingredient of meal.ingredients) {
       if (ingredient.allergens.some((tag) => selectedAllergens.includes(tag))) return false;
       if (excludedIds.has(ingredient.id)) return false;
@@ -188,9 +223,9 @@
 
   function estimatePlan(meals, servings, prices) {
     const shopping = buildShoppingList(meals, servings);
-    const missing = shopping.filter((item) => !Number.isFinite(prices[item.blsItemCode]));
+    const missing = shopping.filter((item) => !Number.isFinite(prices[getPriceKey(item)]));
     if (missing.length) return { shopping, missing, total: Infinity };
-    const total = shopping.reduce((sum, item) => sum + item.quantity * prices[item.blsItemCode], 0);
+    const total = shopping.reduce((sum, item) => sum + item.quantity * prices[getPriceKey(item)], 0);
     return { shopping, missing: [], total };
   }
 
@@ -203,19 +238,19 @@
   }
 
   function choosePlan(candidates, servings, prices, budget) {
-    if (candidates.length < 7) return { error: `Only ${candidates.length} dinners match those preferences. Try removing a restriction so we can fill all seven days.` };
+    if (candidates.length < 7) return { error: `Only ${candidates.length} ${mealPlural} match those preferences. Try removing a restriction so we can fill all seven days.` };
     const options = combinations(candidates, 7).map((meals) => ({ meals, estimate: estimatePlan(meals, servings, prices) }));
     const pricedOptions = options.filter((option) => option.estimate.missing.length === 0);
     if (!pricedOptions.length) {
       const missingNames = [...new Set(options.flatMap((option) => option.estimate.missing.map((item) => item.name)))];
       const examples = missingNames.slice(0, 4).join(", ");
       const extra = missingNames.length > 4 ? `, plus ${missingNames.length - 4} more` : "";
-      return { error: `No bundled price estimate is available for ${examples}${extra}. Those dinners were left out rather than assigned an invented price.` };
+      return { error: `No bundled price estimate is available for ${examples}${extra}. Those ${mealPlural} were left out rather than assigned an invented price.` };
     }
     const viable = pricedOptions.filter((option) => option.estimate.total <= budget).sort((a, b) => a.estimate.total - b.estimate.total);
     if (!viable.length) {
       const least = pricedOptions.sort((a, b) => a.estimate.total - b.estimate.total)[0];
-      return { error: `The lowest estimated seven-dinner plan is ${formatCurrency(least.estimate.total)}, above your ${formatCurrency(budget)} limit. Increase the budget or change preferences.` };
+      return { error: `The lowest estimated seven-${mealType} plan is ${formatCurrency(least.estimate.total)}, above your ${formatCurrency(budget)} limit. Increase the budget or change preferences.` };
     }
     return viable[0];
   }
@@ -231,7 +266,7 @@
 
   function estimateMeal(meal, servings, prices) {
     const scale = servings / meal.servings;
-    return meal.ingredients.reduce((sum, ingredient) => sum + ingredient.quantity * scale * prices[ingredient.blsItemCode], 0);
+    return meal.ingredients.reduce((sum, ingredient) => sum + ingredient.quantity * scale * prices[getPriceKey(ingredient)], 0);
   }
 
   function priceSourceLabel(item, region, priceRecord) {
@@ -243,12 +278,12 @@
   }
 
   form.addEventListener("input", () => {
-    if (hasPlan) setSubmitLabel("Update my dinner week");
+    if (hasPlan) setSubmitLabel(`Update my ${mealType} week`);
   });
 
   function renderError(message) {
     results.hidden = false;
-    results.innerHTML = `<div class="warning-box error" role="alert">${escapeHtml(message)}</div><div class="results-actions"><button class="text-button" type="button" data-action="back">← Edit your details</button><span class="results-meta">No meal plan was generated.</span></div>`;
+    results.innerHTML = `<div class="warning-box error" role="alert">${escapeHtml(message)}</div><div class="results-actions"><button class="text-button" type="button" data-action="back">← Edit your details</button><span class="results-meta">No ${escapeHtml(mealType)} plan was generated.</span></div>`;
     results.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -285,15 +320,15 @@
     const shoppingMarkup = shopping.map((item) => `
       <li>
         <div class="shopping-item-copy"><span class="shopping-item-name">${escapeHtml(item.name)}</span><span class="qty">${escapeHtml(formatQuantity(item.quantity, item.unit))} · ${escapeHtml(priceSourceLabel(item, region, priceRecord))}</span></div>
-        <strong class="shopping-item-cost">${formatCurrency(item.quantity * priceRecord.prices[item.blsItemCode])}</strong>
+        <strong class="shopping-item-cost">${formatCurrency(item.quantity * priceRecord.prices[getPriceKey(item)])}</strong>
       </li>`).join("");
 
     results.hidden = false;
     hasPlan = true;
-    setSubmitLabel("Build my dinner week");
+    setSubmitLabel(`Build my ${mealType} week`);
     results.innerHTML = `
       <div class="results-header">
-        <div><p class="eyebrow">YOUR DINNER WEEK</p><h2>Seven dinners, ready to go.</h2><p class="results-subtitle">Planned for ${servings} people · ${escapeHtml(REGION_NAMES[region])} price estimate</p></div>
+        <div><p class="eyebrow">YOUR ${escapeHtml(mealType.toUpperCase())} WEEK</p><h2>Seven ${escapeHtml(mealPlural)}, ready to go.</h2><p class="results-subtitle">Planned for ${servings} people · ${escapeHtml(REGION_NAMES[region])} price estimate</p></div>
         <div class="total-box"><span>Estimated ingredients</span><strong>${formatCurrency(option.estimate.total)}</strong><small>${formatCurrency(remaining)} under your weekly budget</small></div>
       </div>
       ${warning}
@@ -323,8 +358,8 @@
     const servings = Number(document.querySelector("#servings").value);
     const budget = Number(document.querySelector("#budget").value);
     if (!region) return renderError("Choose a region or use your location before building your plan.");
-    if (!Number.isInteger(servings) || servings < 1 || servings > 12) return renderError("Choose between 1 and 12 servings per dinner.");
-    if (!Number.isFinite(budget) || budget <= 0) return renderError("Enter a weekly dinner budget greater than zero.");
+    if (!Number.isInteger(servings) || servings < 1 || servings > 12) return renderError(`Choose between 1 and 12 servings per ${mealType}.`);
+    if (!Number.isFinite(budget) || budget <= 0) return renderError(`Enter a weekly ${mealType} budget greater than zero.`);
 
     const selectedAllergens = getSelectedAllergens();
     const excludedIds = getExcludedIngredientIds();
@@ -337,12 +372,12 @@
     });
     const candidates = catalog.meals.filter((meal) => mealMatchesPreferences(meal, selectedAllergens, excludedIds, customAllergies));
     if (candidates.length < 7) {
-      return renderError(`Only ${candidates.length} dinners match those preferences. Try removing a restriction so we can fill all seven days.`);
+      return renderError(`Only ${candidates.length} ${mealPlural} match those preferences. Try removing a restriction so we can fill all seven days.`);
     }
 
     submitButton.disabled = true;
     submitButton.querySelector("span:first-child").textContent = "Building your week…";
-    renderLoading("Using saved regional estimates to build your dinner week…");
+    renderLoading(`Using saved regional estimates to build your ${mealType} week…`);
     try {
       const priceRecord = loadPrices(region);
       const option = choosePlan(candidates, servings, priceRecord.prices, budget);
@@ -352,9 +387,10 @@
       renderError(`We couldn't read the saved price estimates. ${error.message || "Check that all app files are in the same folder."}`);
     } finally {
       submitButton.disabled = false;
-      setSubmitLabel(hasPlan ? "Update my dinner week" : "Build my dinner week");
+      setSubmitLabel(hasPlan ? `Update my ${mealType} week` : `Build my ${mealType} week`);
     }
   });
 
+  configurePlannerPage();
   renderAllergenOptions();
 })();

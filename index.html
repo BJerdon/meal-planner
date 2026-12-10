@@ -16,6 +16,10 @@
       <span class="brand-mark" aria-hidden="true">w</span>
       <span>weeknight</span>
     </a>
+    <nav class="planner-nav" aria-label="Choose a meal planner">
+      <a href="breakfast.html" data-planner-link="breakfast">Breakfast</a>
+      <a href="index.html" data-planner-link="dinner" aria-current="page">Dinner</a>
+    </nav>
     <span class="topbar-note">A little less dinner guesswork</span>
   </header>
 
@@ -40,7 +44,7 @@
           <div class="section-title-row">
             <div>
               <h3 id="location-title">Where are you?</h3>
-              <p class="field-help">We use your region for average grocery estimates.</p>
+              <p class="field-help">We use your region for grocery estimates.</p>
             </div>
             <span class="section-number">01</span>
           </div>
@@ -72,14 +76,14 @@
             <span class="section-number">02</span>
           </div>
           <div class="inline-field">
-            <label for="servings">Servings per dinner</label>
+            <label id="servings-label" for="servings">Servings per dinner</label>
             <div class="number-control">
               <input id="servings" name="servings" type="number" min="1" max="12" step="1" value="4" required>
               <span>people</span>
             </div>
           </div>
           <div class="inline-field budget-field">
-            <label for="budget">Weekly dinner budget</label>
+            <label id="budget-label" for="budget">Weekly dinner budget</label>
             <div class="money-control">
               <span aria-hidden="true">$</span>
               <input id="budget" name="budget" type="number" min="1" max="5000" step="1" placeholder="e.g. 100" required>

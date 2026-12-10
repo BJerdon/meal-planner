@@ -1,8 +1,8 @@
-// Bundled planning estimates in dollars per pound for the starter catalog.
+// Bundled planning estimates in dollars per ingredient unit for the starter catalogs.
 // These are illustrative regional estimates, not live store quotes or a verified BLS snapshot.
 // Update this file when a better local price dataset is available.
 window.REGIONAL_PRICE_ESTIMATES = {
-  prepared: "2026-11-16",
+  prepared: "2026-12-10",
   basis: "Illustrative bundled regional estimates",
   regions: {
     "0100": { name: "Northeast", multiplier: 1.08 },
@@ -25,6 +25,34 @@ window.REGIONAL_PRICE_ESTIMATES = {
     "714233": { name: "Dried black beans", unitPrice: 1.80 },
     "702212": { name: "Whole-wheat bread", unitPrice: 2.50 },
     "710212": { name: "Cheddar cheese", unitPrice: 4.80 },
-    "706212": { name: "Chicken legs", unitPrice: 2.00 }
+    "706212": { name: "Chicken legs", unitPrice: 2.00 },
+    "BR-OATS": { name: "Rolled oats", unitPrice: 1.80 },
+    "BR-GREEK-YOGURT": { name: "Plain Greek yogurt", unitPrice: 4.50 },
+    "BR-BLUEBERRIES": { name: "Blueberries", unitPrice: 3.80 },
+    "BR-STRAWBERRIES": { name: "Strawberries", unitPrice: 3.50 },
+    "BR-WALNUTS": { name: "Walnuts", unitPrice: 8.00 },
+    "BR-EGGS": { name: "Eggs", unitPrice: 0.35 },
+    "BR-WHOLE-GRAIN-BREAD": { name: "Whole-grain bread", unitPrice: 0.20 },
+    "BR-SPINACH": { name: "Fresh spinach", unitPrice: 3.50 },
+    "BR-ORANGES": { name: "Oranges", unitPrice: 0.85 },
+    "BR-BANANAS": { name: "Bananas", unitPrice: 0.30 },
+    "BR-PEANUT-BUTTER": { name: "Peanut butter", unitPrice: 2.80 },
+    "BR-MILK": { name: "Milk", unitPrice: 0.22 },
+    "BR-COTTAGE-CHEESE": { name: "Cottage cheese", unitPrice: 3.50 },
+    "BR-PEACHES": { name: "Peaches", unitPrice: 0.90 },
+    "BR-WHOLE-GRAIN-TORTILLAS": { name: "Whole-grain tortillas", unitPrice: 0.30 },
+    "BR-BLACK-BEANS": { name: "Black beans", unitPrice: 0.35 },
+    "BR-SALSA": { name: "Salsa", unitPrice: 0.25 },
+    "BR-AVOCADOS": { name: "Avocados", unitPrice: 0.90 },
+    "BR-QUINOA": { name: "Quinoa", unitPrice: 4.50 },
+    "BR-PUMPKIN-SEEDS": { name: "Pumpkin seeds", unitPrice: 6.00 },
+    "BR-TOFU": { name: "Firm tofu", unitPrice: 3.00 },
+    "BR-SWEET-PEPPERS": { name: "Sweet bell peppers", unitPrice: 2.50 },
+    "BR-APPLES": { name: "Apples", unitPrice: 0.75 },
+    "BR-CHIA-SEEDS": { name: "Chia seeds", unitPrice: 6.00 },
+    "BR-LENTILS": { name: "Lentils", unitPrice: 0.65 },
+    "BR-SWEET-POTATOES": { name: "Sweet potatoes", unitPrice: 1.10 },
+    "BR-CHICKPEAS": { name: "Chickpeas", unitPrice: 0.35 },
+    "BR-CORN-TORTILLAS": { name: "Corn tortillas", unitPrice: 0.20 }
   }
 };
